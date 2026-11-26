@@ -1,0 +1,110 @@
+openapi: 3.1.0
+info:
+  title: ProdCannon API
+  version: 1.0.0
+  description: Multi-tenant product traceability and recall orchestration API.
+servers:
+  - url: http://localhost:8080
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /healthz:
+    get:
+      summary: Liveness probe
+      responses:
+        '200': { description: Healthy }
+  /v1/auth/register:
+    post:
+      summary: Register an organization and owner
+      responses:
+        '201': { description: Tenant created; access token returned }
+  /v1/auth/login:
+    post:
+      summary: Authenticate user
+      responses:
+        '200': { description: Access token }
+  /v1/me:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Current authenticated principal
+      responses:
+        '200': { description: Principal context }
+  /v1/products:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: List tenant products
+      responses:
+        '200': { description: Product collection }
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Create product
+      responses:
+        '201': { description: Product created }
+  /v1/batches:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Register product batch
+      responses:
+        '201': { description: Batch created }
+  /v1/warehouses:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Create warehouse
+      responses:
+        '201': { description: Warehouse created }
+  /v1/inventory/adjust:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Adjust inventory
+      responses:
+        '200': { description: Inventory adjusted }
+  /v1/shipments:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Create draft shipment
+      responses:
+        '201': { description: Shipment created }
+  /v1/shipments/{id}/dispatch:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Dispatch shipment with atomic stock decrement
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Shipment dispatched }
+        '409': { description: Insufficient stock }
+  /v1/trace/batches/{id}:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Trace batch through shipments
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Batch trace }
+  /v1/recalls:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: List recalls
+      responses:
+        '200': { description: Recall collection }
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Initiate product recall
+      responses:
+        '201': { description: Recall created; event queued }
+  /v1/audit:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: List recent audit entries
+      responses:
+        '200': { description: Audit collection }
