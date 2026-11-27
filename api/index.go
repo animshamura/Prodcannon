@@ -40,12 +40,12 @@ func getApp() (*server.App, error) {
 
 // Handler serves every API route.
 func Handler(w http.ResponseWriter, r *http.Request) {
-	a, err := getApp()
+		a, err := getApp()
 	if err != nil {
 		log.Printf("startup failed: %v", err)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusServiceUnavailable)
-		_, _ = w.Write([]byte(`{"error":"service unavailable"}`))
+		_, _ = w.Write([]byte(`{"error":"service unavailable","debug":"` + strings.ReplaceAll(err.Error(), `"`, `'`) + `"}`))
 		return
 	}
 	a.Handler().ServeHTTP(w, restorePath(r))
