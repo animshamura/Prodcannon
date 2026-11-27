@@ -4,7 +4,7 @@ run:
 test:
 	go test ./...
 fmt:
-	gofmt -w cmd internal
+	gofmt -w cmd lib
 up:
 	docker compose up --build -d
 down:
