@@ -12,12 +12,12 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/animshamura/prodcannon/internal/config"
-	"github.com/animshamura/prodcannon/internal/platform/auth"
-	"github.com/animshamura/prodcannon/internal/platform/database"
-	"github.com/animshamura/prodcannon/internal/platform/events"
-	"github.com/animshamura/prodcannon/internal/platform/httpx"
-	"github.com/animshamura/prodcannon/internal/platform/password"
+	"github.com/animshamura/prodcannon/lib/config"
+	"github.com/animshamura/prodcannon/lib/platform/auth"
+	"github.com/animshamura/prodcannon/lib/platform/database"
+	"github.com/animshamura/prodcannon/lib/platform/events"
+	"github.com/animshamura/prodcannon/lib/platform/httpx"
+	"github.com/animshamura/prodcannon/lib/platform/password"
 	"github.com/redis/go-redis/v9"
 )
 

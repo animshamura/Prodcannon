@@ -11,8 +11,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/animshamura/prodcannon/internal/config"
-	"github.com/animshamura/prodcannon/internal/server"
+	"github.com/animshamura/prodcannon/lib/config"
+	"github.com/animshamura/prodcannon/lib/server"
 )
 
 var (
