@@ -28,7 +28,8 @@
 5. [Tech Stack](#tech-stack)
 6. [Data Model](#data-model)
 7. [Quick Start](#quick-start)
-8. [Configuration](#configuration)
+8. [Deploy on Vercel](#deploy-on-vercel)
+9. [Configuration](#configuration)
 9. [Web Console](#web-console)
 10. [API Reference](#api-reference)
 11. [Security and Design Notes](#security-and-design-notes)
@@ -321,6 +322,48 @@ Set `DATABASE_URL`, `REDIS_ADDR`, `KAFKA_BROKERS` and `JWT_SECRET` for your loca
 | `make fmt` | Format code |
 | `make up` / `make down` | Start or stop the Compose stack |
 | `make migrate` | Apply the schema using `$DATABASE_URL` |
+
+---
+
+## Deploy on Vercel
+
+The whole app, console and API, runs in one Vercel project. The static console is served from `frontend/`, and the Go API runs as a single serverless function (`api/index.go`) that reuses the same code as `cmd/api`.
+
+```
+Browser -> Vercel CDN  -> frontend/        (static console)
+        -> /api/*      -> api/index.go     (Go function) -> Neon PostgreSQL
+                                                         -> Upstash Redis
+                                                         -> Aiven Kafka
+```
+
+**Serverless differences**
+
+- There is no background loop. With `OUTBOX_INLINE=true` the API publishes outbox events right after each successful write, and a circuit breaker pauses publishing for a minute after a failure.
+- `GET /api/internal/outbox` retries anything still unpublished. It requires `CRON_SECRET` and is called by the cron job in `vercel.json` (daily, so it fits the Hobby plan). Use a shorter schedule on a paid plan.
+- Rows are locked with `FOR UPDATE SKIP LOCKED`, so concurrent instances never publish the same event at the same time. Delivery is still at-least-once.
+
+**Steps**
+
+1. Apply `migrations/001_init.sql` to your database (Neon SQL Editor works).
+2. Create the Kafka topic `prodcannon.events`.
+3. Push the repo to GitHub and import it in Vercel. Leave **Root Directory** empty and **Framework Preset** on *Other*.
+4. Add these environment variables (Production):
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | Neon connection string, `sslmode=require`. For the pooled host add `&default_query_exec_mode=simple_protocol`. |
+| `DB_MAX_CONNS` | `5` |
+| `REDIS_ADDR` | `rediss://default:PASSWORD@HOST:6379` |
+| `KAFKA_BROKERS` | `host:port` |
+| `KAFKA_CA_CERT`, `KAFKA_CLIENT_CERT`, `KAFKA_CLIENT_KEY` | PEM text, with line breaks written as `\n` or pasted as is |
+| `JWT_SECRET` | `openssl rand -hex 32` |
+| `JWT_ISSUER` | `prodcannon` |
+| `OUTBOX_INLINE` | `true` |
+| `CRON_SECRET` | `openssl rand -hex 32` |
+
+5. Deploy, then open `/api/healthz`.
+
+For Kafka username and password instead of certificates, set `KAFKA_TLS=true`, `KAFKA_USERNAME` and `KAFKA_PASSWORD`.
 
 ---
 

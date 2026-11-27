@@ -3,3 +3,10 @@ bin/
 coverage.out
 *.log
 .DS_Store
+aiven-certs/
+kafka.env
+*.pem
+*.key
+*.cert
+.env.*
+!.env.example

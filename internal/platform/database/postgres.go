@@ -8,15 +8,25 @@ import (
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
 
-func Open(ctx context.Context, url string) (*sql.DB, error) {
+// Open connects to PostgreSQL. maxConns bounds the pool; use a small value on
+// serverless platforms where many instances may run at once.
+func Open(ctx context.Context, url string, maxConns int) (*sql.DB, error) {
 	db, err := sql.Open("pgx", url)
 	if err != nil {
 		return nil, err
 	}
-	db.SetMaxOpenConns(30)
-	db.SetMaxIdleConns(10)
+	if maxConns < 1 {
+		maxConns = 30
+	}
+	idle := 10
+	if maxConns < idle {
+		idle = maxConns
+	}
+	db.SetMaxOpenConns(maxConns)
+	db.SetMaxIdleConns(idle)
 	db.SetConnMaxLifetime(30 * time.Minute)
-	pingCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	// Serverless databases such as Neon may need a moment to wake from idle.
+	pingCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 	if err = db.PingContext(pingCtx); err != nil {
 		db.Close()

@@ -1,0 +1,14 @@
+.git
+.github
+.env
+aiven-certs
+docs
+deploy
+migrations
+frontend/dev
+frontend/Dockerfile
+frontend/nginx.conf
+frontend/.dockerignore
+docker-compose.yml
+Makefile
+README.md
